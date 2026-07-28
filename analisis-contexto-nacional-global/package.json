@@ -1,0 +1,25 @@
+{
+  "name": "analisis-contexto-nacional-global",
+  "version": "1.0.0",
+  "description": "Sistema Multiagente y Dashboard de Análisis de las Relaciones Económicas entre Ecuador y el Contexto Global",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Build finalizado para Vercel'",
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "ecuador",
+    "economia",
+    "macroeconomia",
+    "multiagente",
+    "dolarizacion",
+    "balanza-comercial",
+    "econometria"
+  ],
+  "author": "Sandra Guamán (UTC)",
+  "license": "MIT",
+  "dependencies": {
+    "serve": "^14.2.1"
+  }
+}

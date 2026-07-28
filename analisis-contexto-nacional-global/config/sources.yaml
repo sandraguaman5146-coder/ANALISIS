@@ -1,0 +1,116 @@
+# Configuración de Fuentes de Datos Económicos Nacionales e Internacionales
+version: "1.0"
+project: "Relaciones Económicas de Ecuador en el Contexto Nacional y Global"
+
+national_sources:
+  bce:
+    name: "Banco Central del Ecuador"
+    base_url: "https://contenido.bce.fin.ec"
+    type: "macroeconomic_series"
+    description: "Cuentas Nacionales, Balanza de Pagos, Operaciones del Sector Público No Financiero, Información Estadística Mensual (IEM)"
+    series:
+      pib_trimestral:
+        id: "PIB_TRIM"
+        frequency: "quarterly"
+        unit: "Miles de USD de 2007 / USD Corrientes"
+      balanza_comercial:
+        id: "BALANZA_COM"
+        frequency: "monthly"
+        unit: "Miles de USD FOB"
+      remesas_recibidas:
+        id: "REMESAS"
+        frequency: "quarterly"
+        unit: "Millones de USD"
+      ied_inversion_extranjera:
+        id: "IED"
+        frequency: "quarterly"
+        unit: "Millones de USD"
+      reserva_internacional:
+        id: "RIR"
+        frequency: "weekly/monthly"
+        unit: "Millones de USD"
+
+  inec:
+    name: "Instituto Nacional de Estadística y Censos"
+    type: "prices_labor"
+    description: "Índice de Precios al Consumidor (IPC), Empleo, Desempleo y Subempleo (ENEMDU)"
+    series:
+      ipc_inflacion:
+        id: "IPC_NACIONAL"
+        frequency: "monthly"
+        unit: "Índice (2014=100) / % Variación"
+      tasa_desempleo:
+        id: "DESEMPLEO_ENEMDU"
+        frequency: "quarterly"
+        unit: "Porcentaje (%)"
+
+international_sources:
+  fred:
+    name: "Federal Reserve Economic Data (FRED)"
+    base_url: "https://api.stlouisfed.org/fred/"
+    type: "global_macro"
+    description: "Indicadores clave del entorno financiero e industrial internacional"
+    series:
+      wti_crude_price:
+        code: "DCOILWTICO"
+        name: "Crude Oil Prices: West Texas Intermediate (WTI)"
+        frequency: "daily/monthly"
+        unit: "USD por barril"
+      fed_funds_rate:
+        code: "FEDFUNDS"
+        name: "Federal Funds Effective Rate"
+        frequency: "monthly"
+        unit: "Porcentaje (%)"
+      us_cpi:
+        code: "CPIAUCSL"
+        name: "Consumer Price Index for All Urban Consumers: All Items in U.S. City Average"
+        frequency: "monthly"
+        unit: "Índice (1982-84=100)"
+      dollar_index:
+        code: "DTWEXBGS"
+        name: "Trade Weighted U.S. Dollar Index: Broad"
+        frequency: "daily/monthly"
+        unit: "Índice (Jan 2006=100)"
+
+  world_bank:
+    name: "World Bank Open Data API"
+    base_url: "http://api.worldbank.org/v2/"
+    type: "global_development"
+    description: "Datos Macroeconómicos comparativos y de comercio exterior por socio"
+    country_code: "ECU"
+    series:
+      pib_crecimiento_anual:
+        code: "NY.GDP.MKTP.KD.ZG"
+        name: "GDP growth (annual %)"
+      exportaciones_pct_pib:
+        code: "NE.EXP.GNFS.ZS"
+        name: "Exports of goods and services (% of GDP)"
+      importaciones_pct_pib:
+        code: "NE.IMP.GNFS.ZS"
+        name: "Imports of goods and services (% of GDP)"
+      ied_flujo_neto_pct_pib:
+        code: "BX.KGV.DINV.WD.GD.ZS"
+        name: "Foreign direct investment, net inflows (% of GDP)"
+
+  yahoo_finance:
+    name: "Yahoo Finance API / Market Data"
+    type: "financial_markets"
+    description: "Commodities, tasas de mercado y riesgo financiero"
+    tickers:
+      petroleo_wti: "CL=F"
+      gas_natural: "NG=F"
+      indice_sp500: "^GSPC"
+      dolar_index: "DX-Y.NYB"
+
+  embi_country_risk:
+    name: "Riesgo País Ecuador (EMBI+ JP Morgan)"
+    type: "sovereign_risk"
+    description: "Spread del riesgo soberano de Ecuador expresado en puntos básicos (pb)"
+    frequency: "daily"
+    unit: "Puntos básicos"
+
+data_processing_settings:
+  default_start_date: "2010-01-01"
+  default_end_date: "2025-12-31"
+  currency_base: "USD"
+  missing_data_strategy: "interpolate_linear"
