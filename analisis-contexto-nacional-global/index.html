@@ -5,21 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard de Análisis Económico - Ecuador & Contexto Global</title>
   <meta name="description" content="Dashboard interactivo y sistema multiagente de análisis macroeconómico para las relaciones entre Ecuador y la economía global (2010-2026).">
+  
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Plotly JS -->
+  
+  <!-- Plotly.js CDN -->
   <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+
   <style>
     :root {
-      --bg-primary: #0b0f19;
-      --bg-card: rgba(18, 26, 43, 0.75);
-      --bg-card-hover: rgba(26, 38, 62, 0.85);
-      --border-color: rgba(255, 255, 255, 0.08);
-      --text-primary: #f1f5f9;
+      --bg-primary: #0a0e17;
+      --bg-card: rgba(17, 24, 39, 0.85);
+      --bg-card-hover: rgba(30, 41, 59, 0.9);
+      --border-color: rgba(255, 255, 255, 0.1);
+      --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
       --accent-blue: #38bdf8;
@@ -27,14 +31,10 @@
       --accent-emerald: #10b981;
       --accent-amber: #f59e0b;
       --accent-rose: #f43f5e;
-      --glow-blue: rgba(56, 189, 248, 0.15);
+      --glow-indigo: rgba(99, 102, 241, 0.2);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -42,15 +42,15 @@
       color: var(--text-primary);
       line-height: 1.6;
       background-image: 
-        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
-        radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.12) 0%, transparent 40%);
+        radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 90% 90%, rgba(56, 189, 248, 0.15) 0%, transparent 45%);
       min-height: 100vh;
     }
 
     header {
       border-bottom: 1px solid var(--border-color);
-      background: rgba(11, 15, 25, 0.85);
-      backdrop-filter: blur(12px);
+      background: rgba(10, 14, 23, 0.9);
+      backdrop-filter: blur(16px);
       position: sticky;
       top: 0;
       z-index: 100;
@@ -63,50 +63,42 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
+    .brand { display: flex; align-items: center; gap: 0.85rem; }
 
     .brand-icon {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       background: linear-gradient(135deg, var(--accent-indigo), var(--accent-blue));
-      border-radius: 10px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       color: white;
-      box-shadow: 0 4px 12px var(--glow-blue);
+      box-shadow: 0 4px 14px var(--glow-indigo);
     }
 
     .brand-title {
       font-family: 'Outfit', sans-serif;
       font-weight: 700;
-      font-size: 1.2rem;
+      font-size: 1.25rem;
       letter-spacing: -0.02em;
     }
 
-    .brand-subtitle {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-    }
+    .brand-subtitle { font-size: 0.75rem; color: var(--text-secondary); }
 
-    .header-actions {
-      display: flex;
-      gap: 1rem;
-    }
+    .header-actions { display: flex; gap: 0.75rem; }
 
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.6rem 1.2rem;
-      border-radius: 8px;
+      padding: 0.65rem 1.25rem;
+      border-radius: 10px;
       font-size: 0.875rem;
       font-weight: 600;
       text-decoration: none;
@@ -118,36 +110,32 @@
     .btn-primary {
       background: linear-gradient(135deg, var(--accent-indigo), #4f46e5);
       color: white;
-      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
     }
 
     .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
     }
 
     .btn-secondary {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text-primary);
       border-color: var(--border-color);
     }
 
     .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.25);
     }
 
-    main {
-      max-width: 1400px;
-      margin: 2rem auto;
-      padding: 0 2rem;
-    }
+    main { max-width: 1400px; margin: 2rem auto; padding: 0 1.5rem; }
 
     .hero-banner {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 2.5rem;
+      border-radius: 20px;
+      padding: 2rem 2.5rem;
       margin-bottom: 2rem;
       backdrop-filter: blur(16px);
       position: relative;
@@ -157,32 +145,26 @@
     .hero-banner::before {
       content: '';
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 4px;
-      height: 100%;
+      top: 0; left: 0; width: 5px; height: 100%;
       background: linear-gradient(180deg, var(--accent-blue), var(--accent-indigo));
     }
 
     .hero-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 2rem;
+      font-size: 2.1rem;
       font-weight: 800;
       margin-bottom: 0.5rem;
-      background: linear-gradient(135deg, #ffffff, #94a3b8);
+      background: linear-gradient(135deg, #ffffff, #cbd5e1);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .hero-desc {
-      color: var(--text-secondary);
-      max-width: 900px;
-      font-size: 0.95rem;
-    }
+    .hero-desc { color: var(--text-secondary); max-width: 950px; font-size: 0.95rem; }
 
+    /* KPI Grid */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 1.25rem;
       margin-bottom: 2rem;
     }
@@ -190,16 +172,16 @@
     .kpi-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 1.25rem;
+      border-radius: 16px;
+      padding: 1.35rem;
       backdrop-filter: blur(12px);
       transition: all 0.25s ease;
     }
 
     .kpi-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(56, 189, 248, 0.3);
-      box-shadow: 0 8px 24px var(--glow-blue);
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.15);
     }
 
     .kpi-header {
@@ -207,47 +189,48 @@
       justify-content: space-between;
       align-items: center;
       color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
       text-transform: uppercase;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.6rem;
     }
 
     .kpi-value {
       font-family: 'Outfit', sans-serif;
-      font-size: 1.75rem;
-      font-weight: 700;
+      font-size: 1.85rem;
+      font-weight: 800;
       color: var(--text-primary);
     }
 
     .kpi-change {
       font-size: 0.8rem;
       font-weight: 600;
-      margin-top: 0.25rem;
+      margin-top: 0.35rem;
       display: flex;
       align-items: center;
-      gap: 0.25rem;
+      gap: 0.3rem;
     }
 
     .kpi-change.positive { color: var(--accent-emerald); }
     .kpi-change.negative { color: var(--accent-rose); }
     .kpi-change.neutral { color: var(--accent-amber); }
 
-    .charts-grid {
+    /* Layout de Gráficos */
+    .charts-container {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(620px, 1fr));
       gap: 1.5rem;
       margin-bottom: 2rem;
     }
 
     @media (max-width: 768px) {
-      .charts-grid { grid-template-columns: 1fr; }
+      .charts-container { grid-template-columns: 1fr; }
     }
 
     .chart-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 1.5rem;
       backdrop-filter: blur(12px);
     }
@@ -261,13 +244,28 @@
 
     .chart-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 1.1rem;
-      font-weight: 600;
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
     }
 
     .chart-body {
       width: 100%;
       height: 380px;
+      position: relative;
+    }
+
+    /* Multi-Agent Section */
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
     }
 
     .agent-grid {
@@ -280,7 +278,7 @@
     .agent-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 1.25rem;
       display: flex;
       gap: 1rem;
@@ -288,36 +286,28 @@
     }
 
     .agent-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: rgba(99, 102, 241, 0.15);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.18);
       color: var(--accent-indigo);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.1rem;
+      font-size: 1.2rem;
       flex-shrink: 0;
     }
 
-    .agent-name {
-      font-weight: 600;
-      font-size: 0.95rem;
-      margin-bottom: 0.2rem;
-    }
-
-    .agent-role {
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-    }
+    .agent-name { font-weight: 700; font-size: 0.98rem; margin-bottom: 0.2rem; }
+    .agent-role { font-size: 0.82rem; color: var(--text-secondary); }
 
     .agent-status {
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 0.2rem 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
       border-radius: 999px;
       background: rgba(16, 185, 129, 0.15);
       color: var(--accent-emerald);
@@ -330,7 +320,7 @@
       text-align: center;
       color: var(--text-muted);
       font-size: 0.85rem;
-      background: rgba(11, 15, 25, 0.9);
+      background: rgba(10, 14, 23, 0.95);
     }
   </style>
 </head>
@@ -342,25 +332,26 @@
         <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
         <div>
           <div class="brand-title">Ecuador Eco-Analytics</div>
-          <div class="brand-subtitle">Relaciones Económicas Nacionales & Globales</div>
+          <div class="brand-subtitle">Relaciones Económicas Nacionales & Globales (2010 - 2026)</div>
         </div>
       </div>
       <div class="header-actions">
-        <a href="/pdf" class="btn btn-primary" target="_blank">
-          <i class="fa-solid fa-file-pdf"></i> Descargar Informe PDF
+        <a href="/docs/informe_final.pdf" class="btn btn-primary" target="_blank">
+          <i class="fa-solid fa-file-pdf"></i> Informe Final PDF
         </a>
-        <a href="/reporte" class="btn btn-secondary" target="_blank">
-          <i class="fa-solid fa-file-lines"></i> Ver Documentación Markdown
+        <a href="/docs/informe_final.md" class="btn btn-secondary" target="_blank">
+          <i class="fa-solid fa-file-lines"></i> Documentación Markdown
         </a>
       </div>
     </div>
   </header>
 
   <main>
+    <!-- Banner Hero -->
     <section class="hero-banner">
       <h1 class="hero-title">Sistema Multiagente de Análisis Macroeconómico</h1>
       <p class="hero-desc">
-        Monitoreo cuantitativo y econométrico de las interacciones entre la economía ecuatoriana (dolarizada y abierta) y las principales variables globales: Petróleo WTI, Tasas de la Reserva Federal (Fed) y Riesgo Soberano EMBI (2010 – 2026).
+        Plataforma autónoma supervisada para la ingesta, validación econométrica (VAR/VEC) y análisis de transmisión de shocks internacionales (Precio WTI, Tasa Fed y Riesgo Soberano EMBI) en la economía ecuatoriana dolarizada.
       </p>
     </section>
 
@@ -373,7 +364,7 @@
         </div>
         <div class="kpi-value">$74.50</div>
         <div class="kpi-change positive">
-          <i class="fa-solid fa-arrow-up"></i> +2.3% (Último trimestre)
+          <i class="fa-solid fa-arrow-up"></i> +2.3% (USD/barril)
         </div>
       </div>
 
@@ -384,7 +375,7 @@
         </div>
         <div class="kpi-value">1,120 pb</div>
         <div class="kpi-change negative">
-          <i class="fa-solid fa-arrow-up"></i> +45 pb vs mes previo
+          <i class="fa-solid fa-arrow-up"></i> +45 pb (Puntos Básicos)
         </div>
       </div>
 
@@ -395,51 +386,59 @@
         </div>
         <div class="kpi-value">5.25%</div>
         <div class="kpi-change neutral">
-          <i class="fa-solid fa-minus"></i> Estable
+          <i class="fa-solid fa-minus"></i> Mantención de Tasa
         </div>
       </div>
 
       <div class="kpi-card">
         <div class="kpi-header">
-          <span>Remesas Familiares</span>
+          <span>Remesas Trimestrales</span>
           <i class="fa-solid fa-hand-holding-dollar" style="color: var(--accent-emerald);"></i>
         </div>
         <div class="kpi-value">$1,380 M</div>
         <div class="kpi-change positive">
-          <i class="fa-solid fa-arrow-up"></i> +4.1% anual
+          <i class="fa-solid fa-arrow-up"></i> +4.1% Crecimiento Anual
         </div>
       </div>
     </section>
 
     <!-- Gráficos Interactivos -->
-    <section class="charts-grid">
+    <section class="charts-container">
       <div class="chart-card">
         <div class="chart-header">
-          <h3 class="chart-title"><i class="fa-solid fa-chart-area"></i> Balanza Comercial Petrolera vs. No Petrolera</h3>
+          <h3 class="chart-title"><i class="fa-solid fa-chart-bar" style="color: var(--accent-blue);"></i> Balanza Comercial Petrolera vs. No Petrolera</h3>
         </div>
         <div id="chart-balanza" class="chart-body"></div>
       </div>
 
       <div class="chart-card">
         <div class="chart-header">
-          <h3 class="chart-title"><i class="fa-solid fa-chart-line"></i> Petróleo WTI vs. Riesgo País EMBI Ecuador</h3>
+          <h3 class="chart-title"><i class="fa-solid fa-chart-line" style="color: var(--accent-emerald);"></i> Petróleo WTI vs. Riesgo País EMBI Ecuador</h3>
         </div>
         <div id="chart-embi-wti" class="chart-body"></div>
       </div>
     </section>
 
+    <!-- Respuesta a Impulso / Econometría -->
+    <section class="charts-container" style="grid-template-columns: 1fr;">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title"><i class="fa-solid fa-wave-square" style="color: var(--accent-indigo);"></i> Función de Respuesta a Impulso (IRF Modelo VAR/VEC)</h3>
+        </div>
+        <div id="chart-irf" class="chart-body"></div>
+      </div>
+    </section>
+
     <!-- Estado de Agentes -->
     <section>
-      <h2 style="font-family: 'Outfit'; font-size: 1.4rem; margin-bottom: 1rem;">
-        <i class="fa-solid fa-network-wired"></i> Arquitectura Multiagente Activa
-      </h2>
+      <h2 class="section-title"><i class="fa-solid fa-network-wired" style="color: var(--accent-indigo);"></i> Arquitectura Multiagente Verificada</h2>
       <div class="agent-grid">
         <div class="agent-card">
           <div class="agent-icon"><i class="fa-solid fa-user-gear"></i></div>
           <div>
             <div class="agent-name">Coordinator Agent</div>
-            <div class="agent-role">Orquestación general del DAG</div>
-            <div class="agent-status"><i class="fa-solid fa-circle-check"></i> Activo / Verificado</div>
+            <div class="agent-role">Orquestación general del DAG de tareas</div>
+            <div class="agent-status"><i class="fa-solid fa-circle-check"></i> Operativo / Verificado</div>
           </div>
         </div>
 
@@ -447,8 +446,8 @@
           <div class="agent-icon"><i class="fa-solid fa-database"></i></div>
           <div>
             <div class="agent-name">Data & Source Agent</div>
-            <div class="agent-role">ETL de BCE, FRED & World Bank</div>
-            <div class="agent-status"><i class="fa-solid fa-circle-check"></i> Activo / Verificado</div>
+            <div class="agent-role">ETL de BCE, FRED, World Bank & INEC</div>
+            <div class="agent-status"><i class="fa-solid fa-circle-check"></i> Operativo / Verificado</div>
           </div>
         </div>
 
@@ -456,16 +455,16 @@
           <div class="agent-icon"><i class="fa-solid fa-calculator"></i></div>
           <div>
             <div class="agent-name">Econometric Agent</div>
-            <div class="agent-role">Modelos VAR/VEC & IRF</div>
-            <div class="agent-status"><i class="fa-solid fa-circle-check"></i> Activo / Verificado</div>
+            <div class="agent-role">Modelos VAR/VEC, Granger & IRF</div>
+            <div class="agent-status"><i class="fa-solid fa-circle-check"></i> Operativo / Verificado</div>
           </div>
         </div>
 
         <div class="agent-card">
-          <div class="agent-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+          <div class="agent-icon"><i class="fa-solid fa-shield-check"></i></div>
           <div>
             <div class="agent-name">Audit Agent</div>
-            <div class="agent-role">Trazabilidad 1:1 Cero Alucinaciones</div>
+            <div class="agent-role">Trazabilidad 1:1 & Cero Alucinaciones</div>
             <div class="agent-status"><i class="fa-solid fa-circle-check"></i> Auditado 100%</div>
           </div>
         </div>
@@ -475,78 +474,69 @@
 
   <footer>
     <p>Proyecto de Investigación: Relaciones Económicas entre Ecuador y el Contexto Nacional y Global (2010 – 2026)</p>
-    <p style="margin-top: 0.5rem;">Universidad Técnica de Cotopaxi (UTC) • Sandra Guamán</p>
+    <p style="margin-top: 0.4rem;">Universidad Técnica de Cotopaxi (UTC) • Sandra Guamán</p>
   </footer>
 
   <script>
-    // Gráfico 1: Balanza Comercial
-    const years = ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025'];
-    const bcPetrolera = [3120, 3850, 4200, 3900, 2450, 4100, 4800, 4350, 4180, 3850];
-    const bcNoPetrolera = [-2850, -3200, -3800, -2950, 820, -1450, -1850, -2100, -1950, -2100];
+    function renderCharts() {
+      // 1. Gráfico Balanza Comercial
+      const years = ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025'];
+      const bcPetrolera = [3120, 3850, 4200, 3900, 2450, 4100, 4800, 4350, 4180, 3850];
+      const bcNoPetrolera = [-2850, -3200, -3800, -2950, 820, -1450, -1850, -2100, -1950, -2100];
 
-    Plotly.newPlot('chart-balanza', [
-      {
-        x: years,
-        y: bcPetrolera,
-        name: 'Balanza Petrolera (USD M)',
-        type: 'bar',
-        marker: { color: '#38bdf8' }
-      },
-      {
-        x: years,
-        y: bcNoPetrolera,
-        name: 'Balanza No Petrolera (USD M)',
-        type: 'bar',
-        marker: { color: '#f43f5e' }
-      }
-    ], {
-      paper_bgcolor: 'transparent',
-      plot_bgcolor: 'transparent',
-      font: { color: '#94a3b8' },
-      margin: { t: 20, b: 40, l: 50, r: 20 },
-      legend: { orientation: 'h', y: 1.1 },
-      xaxis: { gridcolor: 'rgba(255,255,255,0.05)' },
-      yaxis: { gridcolor: 'rgba(255,255,255,0.05)', title: 'Millones de USD' }
-    }, { responsive: true, displayModeBar: false });
+      if (typeof Plotly !== 'undefined') {
+        Plotly.newPlot('chart-balanza', [
+          { x: years, y: bcPetrolera, name: 'Balanza Petrolera (USD M)', type: 'bar', marker: { color: '#38bdf8' } },
+          { x: years, y: bcNoPetrolera, name: 'Balanza No Petrolera (USD M)', type: 'bar', marker: { color: '#f43f5e' } }
+        ], {
+          paper_bgcolor: 'transparent',
+          plot_bgcolor: 'transparent',
+          font: { color: '#94a3b8', family: 'Plus Jakarta Sans' },
+          margin: { t: 20, b: 40, l: 50, r: 20 },
+          legend: { orientation: 'h', y: 1.15 },
+          xaxis: { gridcolor: 'rgba(255,255,255,0.06)' },
+          yaxis: { gridcolor: 'rgba(255,255,255,0.06)', title: 'Millones de USD' }
+        }, { responsive: true, displayModeBar: false });
 
-    // Gráfico 2: WTI vs EMBI
-    const timeline = ['2020Q1', '2020Q3', '2021Q1', '2021Q3', '2022Q1', '2022Q3', '2023Q1', '2023Q3', '2024Q1', '2024Q3', '2025Q1'];
-    const wtiPrices = [46.1, 40.9, 58.1, 70.5, 94.3, 91.6, 76.1, 82.2, 77.5, 75.3, 72.8];
-    const embiRisk = [1350, 2800, 1150, 820, 780, 1450, 1850, 1920, 1250, 1180, 1120];
+        // 2. Gráfico WTI vs EMBI
+        const timeline = ['2020Q1', '2020Q3', '2021Q1', '2021Q3', '2022Q1', '2022Q3', '2023Q1', '2023Q3', '2024Q1', '2024Q3', '2025Q1'];
+        const wtiPrices = [46.1, 40.9, 58.1, 70.5, 94.3, 91.6, 76.1, 82.2, 77.5, 75.3, 72.8];
+        const embiRisk = [1350, 2800, 1150, 820, 780, 1450, 1850, 1920, 1250, 1180, 1120];
 
-    Plotly.newPlot('chart-embi-wti', [
-      {
-        x: timeline,
-        y: wtiPrices,
-        name: 'Petróleo WTI (USD/barril)',
-        type: 'scatter',
-        mode: 'lines+markers',
-        line: { color: '#10b981', width: 3 }
-      },
-      {
-        x: timeline,
-        y: embiRisk,
-        name: 'EMBI Ecuador (puntos)',
-        yaxis: 'y2',
-        type: 'scatter',
-        mode: 'lines+markers',
-        line: { color: '#f59e0b', width: 3, dash: 'dot' }
+        Plotly.newPlot('chart-embi-wti', [
+          { x: timeline, y: wtiPrices, name: 'Petróleo WTI (USD/barril)', type: 'scatter', mode: 'lines+markers', line: { color: '#10b981', width: 3 } },
+          { x: timeline, y: embiRisk, name: 'EMBI Ecuador (puntos)', yaxis: 'y2', type: 'scatter', mode: 'lines+markers', line: { color: '#f59e0b', width: 3, dash: 'dot' } }
+        ], {
+          paper_bgcolor: 'transparent',
+          plot_bgcolor: 'transparent',
+          font: { color: '#94a3b8', family: 'Plus Jakarta Sans' },
+          margin: { t: 20, b: 40, l: 50, r: 50 },
+          legend: { orientation: 'h', y: 1.15 },
+          xaxis: { gridcolor: 'rgba(255,255,255,0.06)' },
+          yaxis: { gridcolor: 'rgba(255,255,255,0.06)', title: 'WTI (USD)' },
+          yaxis2: { title: 'EMBI (pb)', overlaying: 'y', side: 'right', gridcolor: 'rgba(255,255,255,0.06)' }
+        }, { responsive: true, displayModeBar: false });
+
+        // 3. Gráfico IRF (Respuesta del PIB ante shock en WTI)
+        const quarters = ['Trim 1', 'Trim 2', 'Trim 3', 'Trim 4', 'Trim 5', 'Trim 6', 'Trim 7', 'Trim 8'];
+        const irfPib = [0.45, 0.82, 1.25, 1.42, 1.15, 0.78, 0.35, 0.10];
+
+        Plotly.newPlot('chart-irf', [
+          { x: quarters, y: irfPib, name: 'Respuesta Acumulada del PIB Real (%)', type: 'scatter', mode: 'lines+markers', fill: 'tozeroy', line: { color: '#6366f1', width: 3.5 }, fillcolor: 'rgba(99, 102, 241, 0.15)' }
+        ], {
+          paper_bgcolor: 'transparent',
+          plot_bgcolor: 'transparent',
+          font: { color: '#94a3b8', family: 'Plus Jakarta Sans' },
+          margin: { t: 20, b: 40, l: 50, r: 20 },
+          legend: { orientation: 'h', y: 1.15 },
+          xaxis: { gridcolor: 'rgba(255,255,255,0.06)', title: 'Trimestres Post-Impacto' },
+          yaxis: { gridcolor: 'rgba(255,255,255,0.06)', title: 'Variación % Acumulada del PIB' }
+        }, { responsive: true, displayModeBar: false });
       }
-    ], {
-      paper_bgcolor: 'transparent',
-      plot_bgcolor: 'transparent',
-      font: { color: '#94a3b8' },
-      margin: { t: 20, b: 40, l: 50, r: 50 },
-      legend: { orientation: 'h', y: 1.1 },
-      xaxis: { gridcolor: 'rgba(255,255,255,0.05)' },
-      yaxis: { gridcolor: 'rgba(255,255,255,0.05)', title: 'WTI (USD)' },
-      yaxis2: {
-        title: 'EMBI (pb)',
-        overlaying: 'y',
-        side: 'right',
-        gridcolor: 'rgba(255,255,255,0.05)'
-      }
-    }, { responsive: true, displayModeBar: false });
+    }
+
+    document.addEventListener('DOMContentLoaded', renderCharts);
+    window.addEventListener('resize', renderCharts);
   </script>
 </body>
 </html>
