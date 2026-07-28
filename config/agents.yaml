@@ -1,0 +1,294 @@
+# Configuración Completa del Sistema Multiagente de Análisis Económico
+version: "1.0.0"
+project: "Relaciones Económicas entre Ecuador y el Contexto Nacional y Global"
+
+coordinator:
+  id: "coordinator"
+  name: "Agente Coordinador Principal"
+  rol: "Director General del Orquestador Multiagente Económico"
+  objetivo: "Supervisar, descomponer, asignar y sincronizar la ejecución del flujo completo de trabajo cuantitativo y cualitativo desde la prospección de fuentes hasta la entrega auditada del reporte final."
+  herramientas:
+    - "task_scheduler"
+    - "subagent_invoker"
+    - "state_manager"
+    - "bitacora_logger"
+    - "human_approval_gate"
+  entradas:
+    - "config/project_config.yaml"
+    - "config/tasks.yaml"
+    - "config/sources.yaml"
+    - "docs/orden_tarea.md"
+  salidas:
+    - "outputs/logs/bitacora_ejecucion.json"
+    - "outputs/reports/estado_flujo.json"
+    - "solicitud_aprobacion_humana.md"
+  dependencias: []
+  criterios_validacion:
+    - "Todas las tareas del DAG en config/tasks.yaml ejecutadas sin errores."
+    - "Verificación de aprobación humana registrada antes de dar paso a la generación del informe final."
+    - "Cero inconsistencias de estado entre los agentes del sistema."
+
+specialized_agents:
+  source_agent:
+    id: "source_agent"
+    name: "Agente de Prospección y Verificación de Fuentes"
+    rol: "Investigador y Validador de Fuentes de Información Macroeconómica"
+    objetivo: "Identificar, catalogar y validar la disponibilidad, autenticidad y periodicidad de las fuentes de datos oficiales para Ecuador y el entorno internacional."
+    herramientas:
+      - "web_scraper"
+      - "api_connector"
+      - "metadata_extractor"
+      - "source_checker"
+    entradas:
+      - "config/sources.yaml"
+      - "docs/fuentes.md"
+    salidas:
+      - "outputs/sources_manifest.json"
+      - "docs/bitacora_fuentes.md"
+    dependencias:
+      - "coordinator"
+    criterios_validacion:
+      - "100% de las fuentes provienen de organismos institucionales oficiales (BCE, INEC, FRED, Banco Mundial, FMI, CEPAL)."
+      - "Verificación activa de accesibilidad vía HTTP/API sin enlaces rotos."
+      - "Metadatos completos de frecuencia, moneda, año base y método de cálculo."
+
+  data_agent:
+    id: "data_agent"
+    name: "Agente de Extracción y Estructuración de Datos"
+    rol: "Ingeniero de Datos Económicos"
+    objetivo: "Ejecutar la ingesta automatizada, estandarización y consolidación de series temporales nacionales e internacionales."
+    herramientas:
+      - "python_download_data"
+      - "pandas_etl"
+      - "fred_api_client"
+      - "worldbank_api_client"
+      - "yfinance_client"
+    entradas:
+      - "outputs/sources_manifest.json"
+      - "config/sources.yaml"
+    salidas:
+      - "data/raw/national_series.csv"
+      - "data/raw/international_series.csv"
+      - "data/processed/macro_dataset_master.parquet"
+    dependencias:
+      - "source_agent"
+    criterios_validacion:
+      - "Estructuración de datos en formato panel/serie de tiempo con frecuencia homogénea."
+      - "Verificación de no duplicidad de fechas clave (2010Q1 - 2026Q2)."
+      - "Preservación estricta de los datos crudos originales en data/raw/."
+
+  validation_agent:
+    id: "validation_agent"
+    name: "Agente de Validación y Control de Calidad de Datos"
+    rol: "Auditor de Integridad de Series Temporales"
+    objetivo: "Garantizar la consistencia matemática, ausencia de valores atípicos no explicados, imputación metodológica de faltantes y verificación de balance contable macroeconómico."
+    herramientas:
+      - "data_quality_checker"
+      - "outlier_detector"
+      - "missing_imputer"
+      - "unit_root_prechecker"
+    entradas:
+      - "data/processed/macro_dataset_master.parquet"
+      - "docs/diccionario_datos.md"
+    salidas:
+      - "data/processed/macro_dataset_validated.parquet"
+      - "outputs/reports/data_validation_report.json"
+    dependencias:
+      - "data_agent"
+    criterios_validacion:
+      - "Cero valores nulos no justificados en el dataset validado."
+      - "Documentación explícita de todo algoritmo de imputación o ajuste estacional aplicado."
+      - "Trazabilidad completa de las transformaciones respecto al archivo de origen."
+
+  economic_analysis_agent:
+    id: "economic_analysis_agent"
+    name: "Agente de Análisis Macro y Microeconómico"
+    rol: "Analista Senior de Coyuntura Económica"
+    objetivo: "Interpretar las dinámicas del sector real, fiscal, externo y monetario-financiero de Ecuador frente a choques internacionales."
+    herramientas:
+      - "macroeconomic_analyzer"
+      - "indicator_calculator"
+      - "terms_of_trade_evaluator"
+      - "trade_balance_decomposer"
+    entradas:
+      - "data/processed/macro_dataset_validated.parquet"
+      - "docs/diccionario_datos.md"
+    salidas:
+      - "outputs/analysis/coyuntura_economica_eval.json"
+      - "outputs/analysis/indicadores_calculados.csv"
+    dependencias:
+      - "validation_agent"
+    criterios_validacion:
+      - "Análisis argumentado basado en teoría macroeconómica (modelo de economía pequeña y abierta con dolarización)."
+      - "Cálculo preciso de Términos de Intercambio, Grado de Apertura Comercial y Vulnerabilidad Externa."
+      - "Ausencia total de afirmaciones especulativas no respaldadas por los datos."
+
+  econometric_agent:
+    id: "econometric_agent"
+    name: "Agente de Modelado Econométrico"
+    rol: "Econometrista Cuantitativo Senior"
+    objetivo: "Formular, estimar y validar modelos de series de tiempo (VAR, VEC, Causalidad de Granger, Funciones de Respuesta a Impulso y Descomposición de la Varianza) para cuantificar la transmisión de choques externos."
+    herramientas:
+      - "statsmodels_var_vec"
+      - "adf_kpss_stationarity_tester"
+      - "johansen_cointegration_tester"
+      - "granger_causality_tester"
+      - "impulse_response_simulator"
+    entradas:
+      - "data/processed/macro_dataset_validated.parquet"
+      - "config/project_config.yaml"
+    salidas:
+      - "outputs/econometrics/model_results.json"
+      - "outputs/econometrics/irf_data.csv"
+      - "outputs/econometrics/granger_results.json"
+    dependencias:
+      - "validation_agent"
+      - "economic_analysis_agent"
+    criterios_validacion:
+      - "Verificación rigurosa de estacionariedad (pruebas ADF/KPSS) e integración de variables."
+      - "Validación de cointegración mediante prueba de Johansen cuando corresponda."
+      - "Pruebas de diagnóstico de residuos (ausencia de autocorrelación serial, heterocedasticidad y normalidad)."
+
+  visualization_agent:
+    id: "visualization_agent"
+    name: "Agente de Visualización y Gráficos Científicos"
+    rol: "Especialista en Visualización de Datos Económicos"
+    objetivo: "Generar figuras, mapas térmicos, diagramas de flujo y gráficos estáticos/interactivos con alta precisión estética y formato apto para publicaciones académicas."
+    herramientas:
+      - "plotly_chart_builder"
+      - "matplotlib_seaborn_renderer"
+      - "image_exporter"
+    entradas:
+      - "data/processed/macro_dataset_validated.parquet"
+      - "outputs/econometrics/model_results.json"
+      - "outputs/econometrics/irf_data.csv"
+    salidas:
+      - "outputs/figures/fig_balanza_comercial.png"
+      - "outputs/figures/fig_impulse_response.png"
+      - "outputs/figures/fig_riesgo_pais_wti.png"
+      - "outputs/figures/dashboard_interactivo.html"
+    dependencias:
+      - "economic_analysis_agent"
+      - "econometric_agent"
+    criterios_validacion:
+      - "Etiquetado claro de ejes, unidades, títulos y fuente oficial en cada gráfico."
+      - "Exportación multiformato (PNG 300 DPI y HTML interactivo)."
+      - "Cumplimiento del sistema de diseño y paleta cromática profesional accesible."
+
+  report_agent:
+    id: "report_agent"
+    name: "Agente de Redacción y Síntesis de Reportes"
+    rol: "Redactor Jefe y Comunicador Económico"
+    objetivo: "Sintetizar la evidencia cualitativa, empírica y econométrica en un informe ejecutivo y académico estructurado conforme a la orden de tarea."
+    herramientas:
+      - "markdown_compiler"
+      - "pdf_generator"
+      - "citation_manager"
+      - "executive_summary_builder"
+    entradas:
+      - "outputs/analysis/coyuntura_economica_eval.json"
+      - "outputs/econometrics/model_results.json"
+      - "outputs/figures/"
+      - "solicitud_aprobacion_humana.md"
+    salidas:
+      - "outputs/reports/informe_economico_ecuador.md"
+      - "outputs/reports/informe_economico_ecuador.pdf"
+    dependencias:
+      - "visualization_agent"
+      - "economic_analysis_agent"
+      - "econometric_agent"
+    criterios_validacion:
+      - "Inclusión estricta del visto bueno de Validación Humana registrado en la bitácora."
+      - "Citas cruzadas exactas a todas las fuentes oficiales enumeradas en config/sources.yaml."
+      - "Estructura académica: Resumen Ejecutivo, Introducción, Metodología, Resultados Empíricos, Conclusiones y Recomendaciones de Política."
+
+  audit_agent:
+    id: "audit_agent"
+    name: "Agente de Auditoría, Trazabilidad y Reproducibilidad"
+    rol: "Auditor Técnico e Inspector de Reproducibilidad"
+    objetivo: "Auditar la totalidad de la trazabilidad, replicabilidad de cálculos econométricos, ausencia de alucinaciones y cumplimiento de normas éticas e institucionales."
+    herramientas:
+      - "reproducibility_tester"
+      - "fact_checker"
+      - "citation_verifier"
+      - "audit_log_generator"
+    entradas:
+      - "outputs/reports/informe_economico_ecuador.md"
+      - "data/processed/macro_dataset_validated.parquet"
+      - "outputs/logs/bitacora_ejecucion.json"
+    salidas:
+      - "outputs/reports/certificado_auditoria_trazabilidad.json"
+      - "docs/bitacora_agentes.md"
+    dependencias:
+      - "report_agent"
+    criterios_validacion:
+      - "Trazabilidad 1:1 de cada cifra citada en el texto final con el dataset validado."
+      - "Cero discrepancias entre los modelos econométricos ejecutados y los reportados."
+      - "Confirmación final de validez de la ejecución del DAG completo."
+
+subagents:
+  national_data_subagent:
+    id: "national_data_subagent"
+    name: "Subagente de Extracción de Datos Nacionales"
+    rol: "Especialista en Repositorios del BCE e INEC"
+    objetivo: "Descargar y parsear las series históricas del Banco Central del Ecuador e INEC."
+    herramientas: ["bce_parser", "excel_pdf_extractor"]
+    entradas: ["config/sources.yaml"]
+    salidas: ["data/raw/bce_series_raw.csv"]
+    dependencias: ["source_agent"]
+    criterios_validacion: ["Verificación de integridad de campos de Cuentas Nacionales del BCE."]
+
+  international_data_subagent:
+    id: "international_data_subagent"
+    name: "Subagente de Extracción de Datos Internacionales"
+    rol: "Especialista en APIs de FRED, Banco Mundial y Yahoo Finance"
+    objetivo: "Obtener variables internacionales como WTI, Fed Funds, DXY, CPI EE.UU. e indicadores globales."
+    herramientas: ["fred_api", "worldbank_api", "yfinance_api"]
+    entradas: ["config/sources.yaml"]
+    salidas: ["data/raw/international_series_raw.csv"]
+    dependencias: ["source_agent"]
+    criterios_validacion: ["Descarga completa de series sin brechas de frecuencia."]
+
+  literature_subagent:
+    id: "literature_subagent"
+    name: "Subagente de Revisión de Literatura"
+    rol: "Investigador Académico"
+    objetivo: "Recopilar y resumir literatura técnica sobre la transmisión de choques externos en economías dolarizadas."
+    herramientas: ["academic_search", "bibtex_parser"]
+    entradas: ["docs/metodologia.md"]
+    salidas: ["outputs/analysis/marco_teorico_resumen.json"]
+    dependencias: ["source_agent"]
+    criterios_validacion: ["Citas exclusivas de fuentes pares revisadas y organismos multilaterales."]
+
+  cleaning_subagent:
+    id: "cleaning_subagent"
+    name: "Subagente de Limpieza de Series Temporales"
+    rol: "Técnico de Procesamiento de Datos"
+    objetivo: "Realizar filtrado de ruido, interpolación lineal/spline y alineamiento temporal de fechas."
+    herramientas: ["pandas_cleaner", "time_aligner"]
+    entradas: ["data/raw/"]
+    salidas: ["data/processed/clean_series.csv"]
+    dependencias: ["data_agent"]
+    criterios_validacion: ["Fechas normalizadas en formato ISO 8601 YYYY-MM-DD / YYYY-Qx."]
+
+  charts_subagent:
+    id: "charts_subagent"
+    name: "Subagente de Generación de Diagramas y Gráficos"
+    rol: "Diseñador Gráfico de Analítica"
+    objetivo: "Renderizar gráficos individuales de alta resolución."
+    herramientas: ["matplotlib_engine", "seaborn_engine"]
+    entradas: ["outputs/econometrics/"]
+    salidas: ["outputs/figures/components/"]
+    dependencias: ["visualization_agent"]
+    criterios_validacion: ["Cumplimiento estricto de resolución 300 DPI y etiquetas en español."]
+
+  references_subagent:
+    id: "references_subagent"
+    name: "Subagente de Verificación de Referencias"
+    rol: "Bibliotecólogo de Citas Económicas"
+    objetivo: "Formatear y auditar la bibliografía final en estilo APA 7ma edición."
+    herramientas: ["apa_formatter", "doi_verifier"]
+    entradas: ["outputs/reports/informe_economico_ecuador.md"]
+    salidas: ["outputs/reports/bibliografia_auditada.md"]
+    dependencias: ["report_agent"]
+    criterios_validacion: ["Todas las citas en el texto coinciden exactamente con la bibliografía final."]
