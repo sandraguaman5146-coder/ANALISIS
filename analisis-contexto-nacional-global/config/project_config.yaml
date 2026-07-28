@@ -1,0 +1,65 @@
+# Configuración General del Proyecto
+
+project:
+  name: "Análisis del Contexto Económico Nacional e Internacional de Ecuador"
+  version: "1.0.0"
+  author: "Sandra Guamán / Equipo de Investigación Económica"
+  institution: "Universidad Técnica de Cotopaxi (UTC)"
+  language: "es"
+
+time_frame:
+  start_year: 2010
+  end_year: 2026
+  frequency_primary: "quarterly" # quarterly, monthly, annual
+
+paths:
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  outputs: "outputs"
+  reports: "outputs/reports"
+  figures: "outputs/figures"
+  logs: "outputs/logs"
+
+indicators:
+  national:
+    - name: "PIB Real"
+      symbol: "PIB_REAL"
+    - name: "Balanza Comercial No Petrolera"
+      symbol: "BC_NO_PET"
+    - name: "Balanza Comercial Petrolera"
+      symbol: "BC_PET"
+    - name: "Flujo de Remesas"
+      symbol: "REMESAS"
+    - name: "Inversión Extranjera Directa"
+      symbol: "IED"
+    - name: "Reserva Internacional Libre"
+      symbol: "RIR"
+    - name: "Riesgo País EMBI Ecuador"
+      symbol: "EMBI_ECU"
+  international:
+    - name: "Precio Petróleo WTI"
+      symbol: "WTI"
+    - name: "Tasa de Interés Reserva Federal"
+      symbol: "FEDFUNDS"
+    - name: "Índice de Precios al Consumidor EEUU"
+      symbol: "US_CPI"
+    - name: "PIB Estados Unidos"
+      symbol: "US_GDP"
+    - name: "PIB China"
+      symbol: "CN_GDP"
+
+econometrics:
+  model_type: "VAR/VEC" # Vector Autoregression / Vector Error Correction
+  max_lags: 4
+  significance_level: 0.05
+  tests:
+    - "adf_stationarity"
+    - "johansen_cointegration"
+    - "granger_causality"
+    - "impulse_response_function"
+    - "variance_decomposition"
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_name: "outputs/logs/project_execution.log"

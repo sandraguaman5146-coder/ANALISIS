@@ -1,0 +1,167 @@
+# Flujo de Trabajo (DAG de Dependencias) para el Análisis Económico Multiagente
+version: "1.0.0"
+project: "Relaciones Económicas entre Ecuador y el Contexto Nacional y Global"
+
+workflow:
+  task_01_prospeccion_fuentes:
+    id: "task_01_prospeccion_fuentes"
+    name: "Prospección y Validación de Fuentes Oficiales"
+    assigned_agent: "source_agent"
+    subagents:
+      - "national_data_subagent"
+      - "international_data_subagent"
+      - "literature_subagent"
+    description: "Identificar y validar las fuentes primarias institucionales (BCE, INEC, FRED, Banco Mundial, FMI, CEPAL) comprobando conectividad y estructura de endpoints."
+    depends_on: []
+    inputs:
+      - "config/sources.yaml"
+      - "docs/fuentes.md"
+    outputs:
+      - "outputs/sources_manifest.json"
+      - "docs/bitacora_fuentes.md"
+    validation_step: "Verificar que el 100% de las fuentes listadas en el manifiesto sean oficiales y accesibles."
+
+  task_02_ingesta_datos:
+    id: "task_02_ingesta_datos"
+    name: "Extracción e Ingesta de Series Temporales"
+    assigned_agent: "data_agent"
+    subagents:
+      - "national_data_subagent"
+      - "international_data_subagent"
+    description: "Ejecutar la descarga automatizada de series de datos crudos nacionales e internacionales guardando evidencia cruda en formato CSV/JSON."
+    depends_on:
+      - "task_01_prospeccion_fuentes"
+    inputs:
+      - "outputs/sources_manifest.json"
+    outputs:
+      - "data/raw/national_series.csv"
+      - "data/raw/international_series.csv"
+    validation_step: "Confirmar cobertura temporal ininterrumpida de variables clave desde 2010."
+
+  task_03_limpieza_control_calidad:
+    id: "task_03_limpieza_control_calidad"
+    name: "Limpieza, Imputación y Control de Calidad de Datos"
+    assigned_agent: "validation_agent"
+    subagents:
+      - "cleaning_subagent"
+    description: "Procesar los datos crudos, realizar alineamiento temporal trimestral/mensual, tratamiento metodológico de atípicos e imputación lineal/spline documentada."
+    depends_on:
+      - "task_02_ingesta_datos"
+    inputs:
+      - "data/raw/national_series.csv"
+      - "data/raw/international_series.csv"
+      - "docs/diccionario_datos.md"
+    outputs:
+      - "data/processed/macro_dataset_master.parquet"
+      - "outputs/reports/data_validation_report.json"
+    validation_step: "Cero valores nulos no declarados y reporte de calidad aprobado."
+
+  task_04_analisis_coyuntura:
+    id: "task_04_analisis_coyuntura"
+    name: "Análisis Cualitativo y Cuantitativo de Coyuntura Económica"
+    assigned_agent: "economic_analysis_agent"
+    subagents:
+      - "literature_subagent"
+    description: "Calcular indicadores derivados (Términos de Intercambio, Grado de Apertura Comercial, Vulnerabilidad Externa) y evaluar la coyuntura del sector externo y dolarización."
+    depends_on:
+      - "task_03_limpieza_control_calidad"
+    inputs:
+      - "data/processed/macro_dataset_master.parquet"
+      - "docs/diccionario_datos.md"
+    outputs:
+      - "outputs/analysis/coyuntura_economica_eval.json"
+      - "outputs/analysis/indicadores_calculados.csv"
+    validation_step: "Interconexión conceptual entre el entorno externo y el balance macroeconómico de Ecuador."
+
+  task_05_estimacion_econometrica:
+    id: "task_05_estimacion_econometrica"
+    name: "Modelado Econométrico de Series de Tiempo (VAR/VEC)"
+    assigned_agent: "econometric_agent"
+    subagents: []
+    description: "Realizar pruebas de raíz unitaria (ADF/KPSS), prueba de cointegración de Johansen, estimación del VAR/VEC, Causalidad de Granger y Funciones de Respuesta a Impulso."
+    depends_on:
+      - "task_03_limpieza_control_calidad"
+      - "task_04_analisis_coyuntura"
+    inputs:
+      - "data/processed/macro_dataset_master.parquet"
+      - "config/project_config.yaml"
+    outputs:
+      - "outputs/econometrics/model_results.json"
+      - "outputs/econometrics/irf_data.csv"
+      - "outputs/econometrics/granger_results.json"
+    validation_step: "Superar pruebas diagnósticas de residuos (estabilidad del VAR, no autocorrelación y homocedasticidad)."
+
+  task_06_generacion_visualizaciones:
+    id: "task_06_generacion_visualizaciones"
+    name: "Generación de Visualizaciones Científicas y Dashboard"
+    assigned_agent: "visualization_agent"
+    subagents:
+      - "charts_subagent"
+    description: "Construir los gráficos de series históricas, balanza comercial, funciones de respuesta a impulso y dashboard interactivo en HTML."
+    depends_on:
+      - "task_04_analisis_coyuntura"
+      - "task_05_estimacion_econometrica"
+    inputs:
+      - "outputs/analysis/indicadores_calculados.csv"
+      - "outputs/econometrics/model_results.json"
+      - "outputs/econometrics/irf_data.csv"
+    outputs:
+      - "outputs/figures/fig_balanza_comercial.png"
+      - "outputs/figures/fig_impulse_response.png"
+      - "outputs/figures/fig_riesgo_pais_wti.png"
+      - "outputs/figures/dashboard_interactivo.html"
+    validation_step: "Gráficos con resolución mínima de 300 DPI, leyendas explícitas y fuentes citadas."
+
+  task_07_aprobacion_humana:
+    id: "task_07_aprobacion_humana"
+    name: "Punto de Aprobación y Validación Humana (Human-in-the-Loop)"
+    assigned_agent: "coordinator"
+    subagents: []
+    description: "Presentar el resumen de hallazgos cuantitativos y visuales al investigador humano para su revisión, comentarios y autorización expresa antes de compilar el informe final."
+    depends_on:
+      - "task_05_estimacion_econometrica"
+      - "task_06_generacion_visualizaciones"
+    inputs:
+      - "outputs/analysis/coyuntura_economica_eval.json"
+      - "outputs/econometrics/model_results.json"
+      - "outputs/figures/dashboard_interactivo.html"
+    outputs:
+      - "solicitud_aprobacion_humana.md"
+      - "outputs/logs/aprobacion_humana_registro.json"
+    validation_step: "Existencia del registro firmado/confirmado de validación humana en la bitácora."
+
+  task_08_redaccion_informe:
+    id: "task_08_redaccion_informe"
+    name: "Redacción y Compilación del Informe Final"
+    assigned_agent: "report_agent"
+    subagents:
+      - "references_subagent"
+    description: "Compilar el informe técnico estructurado en Markdown y PDF, incorporando hallazgos macroeconómicos, resultados econométricos, gráficos y recomendaciones de política."
+    depends_on:
+      - "task_07_aprobacion_humana"
+    inputs:
+      - "solicitud_aprobacion_humana.md"
+      - "outputs/analysis/coyuntura_economica_eval.json"
+      - "outputs/econometrics/model_results.json"
+      - "outputs/figures/"
+    outputs:
+      - "outputs/reports/informe_economico_ecuador.md"
+      - "outputs/reports/informe_economico_ecuador.pdf"
+    validation_step: "Cumplimiento del 100% de la estructura de la orden de tarea y ausencia de contenido no verificado."
+
+  task_09_auditoria_trazabilidad:
+    id: "task_09_auditoria_trazabilidad"
+    name: "Auditoría Final de Trazabilidad y Replicabilidad"
+    assigned_agent: "audit_agent"
+    subagents: []
+    description: "Verificar la trazabilidad punto a punto de cada dato del informe final contra el dataset validado y certificar la cero ocurrencia de alucinaciones."
+    depends_on:
+      - "task_08_redaccion_informe"
+    inputs:
+      - "outputs/reports/informe_economico_ecuador.md"
+      - "data/processed/macro_dataset_master.parquet"
+      - "outputs/logs/bitacora_ejecucion.json"
+    outputs:
+      - "outputs/reports/certificado_auditoria_trazabilidad.json"
+      - "docs/bitacora_agentes.md"
+    validation_step: "Certificado de auditoría generado sin observaciones críticas."
